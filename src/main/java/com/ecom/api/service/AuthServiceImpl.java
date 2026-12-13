@@ -8,12 +8,10 @@ import com.ecom.api.entity.User;
 import com.ecom.api.exception.DuplicateResourceException;
 import com.ecom.api.exception.ResourceNotFoundException;
 import com.ecom.api.repository.UserRepository;
-import com.ecom.api.security.JwtService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,7 +22,6 @@ public class AuthServiceImpl implements AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
 
     @Override
@@ -59,12 +56,19 @@ public class AuthServiceImpl implements AuthService {
         User user = userRepository.findByUsername(request.getUsername())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with username: " + request.getUsername()));
 
-        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-        String token = jwtService.generateToken(userDetails);
+        return AuthResponse.builder()
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
+                .build();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AuthResponse getCurrentUser(String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with username: " + username));
 
         return AuthResponse.builder()
-                .token(token)
-                .tokenType("Bearer")
                 .firstName(user.getFirstName())
                 .lastName(user.getLastName())
                 .build();

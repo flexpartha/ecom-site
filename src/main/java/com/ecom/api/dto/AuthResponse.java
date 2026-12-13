@@ -13,12 +13,6 @@ import lombok.NoArgsConstructor;
 @Schema(description = "Response containing login authentication details")
 public class AuthResponse {
 
-    @Schema(description = "JWT access token")
-    private String token;
-
-    @Schema(description = "Token type", example = "Bearer")
-    private String tokenType;
-
     @Schema(description = "First name of the user", example = "Partha")
     private String firstName;
 

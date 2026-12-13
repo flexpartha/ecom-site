@@ -6,9 +6,8 @@ import com.ecom.api.dto.SignupRequest;
 import com.ecom.api.dto.SignupResponse;
 import com.ecom.api.entity.User;
 import com.ecom.api.exception.DuplicateResourceException;
+import com.ecom.api.exception.ResourceNotFoundException;
 import com.ecom.api.repository.UserRepository;
-import com.ecom.api.security.JwtService;
-import com.ecom.api.security.UserPrincipal;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -17,8 +16,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
@@ -37,9 +34,6 @@ class AuthServiceImplTest {
 
     @Mock
     private PasswordEncoder passwordEncoder;
-
-    @Mock
-    private JwtService jwtService;
 
     @Mock
     private AuthenticationManager authenticationManager;
@@ -104,22 +98,46 @@ class AuthServiceImplTest {
                 .password("encoded_pass")
                 .build();
 
-        UserDetails userPrincipal = UserPrincipal.create(user);
-        Authentication authentication = new UsernamePasswordAuthenticationToken(userPrincipal, null, userPrincipal.getAuthorities());
-
-        when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class))).thenReturn(authentication);
+        when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
+                .thenReturn(new UsernamePasswordAuthenticationToken("partha.chakra2", null));
         when(userRepository.findByUsername("partha.chakra2")).thenReturn(Optional.of(user));
-        when(jwtService.generateToken(any(UserDetails.class))).thenReturn("mock-jwt-token");
 
         // Act
         AuthResponse response = authService.login(request);
 
         // Assert
         assertThat(response).isNotNull();
-        assertThat(response.getToken()).isEqualTo("mock-jwt-token");
-        assertThat(response.getTokenType()).isEqualTo("Bearer");
         assertThat(response.getFirstName()).isEqualTo("Partha");
         assertThat(response.getLastName()).isEqualTo("Chakraborty");
+    }
+
+    @Test
+    void should_returnCurrentUser_when_usernameExists() {
+        // Arrange
+        User user = User.builder()
+                .firstName("Partha")
+                .lastName("Chakraborty")
+                .username("partha.chakra2")
+                .build();
+        when(userRepository.findByUsername("partha.chakra2")).thenReturn(Optional.of(user));
+
+        // Act
+        AuthResponse response = authService.getCurrentUser("partha.chakra2");
+
+        // Assert
+        assertThat(response.getFirstName()).isEqualTo("Partha");
+        assertThat(response.getLastName()).isEqualTo("Chakraborty");
+    }
+
+    @Test
+    void should_throwResourceNotFoundException_when_currentUserHasBeenDeleted() {
+        // Arrange
+        when(userRepository.findByUsername("partha.chakra2")).thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThatThrownBy(() -> authService.getCurrentUser("partha.chakra2"))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessage("User not found with username: partha.chakra2");
     }
 
     @Test

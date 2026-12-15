@@ -1,6 +1,6 @@
 package com.ecom.api.config;
 
-import com.ecom.api.security.CsrfCookieFilter;
+//import com.ecom.api.security.CsrfCookieFilter;
 import com.ecom.api.security.JwtAuthenticationEntryPoint;
 import com.ecom.api.security.JwtAuthenticationFilter;
 import com.ecom.api.security.JwtService;
@@ -22,8 +22,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
-import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+//import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+//import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -63,18 +63,19 @@ public class SecurityConfig {
 
         // Use CookieCsrfTokenRepository so Spring writes XSRF-TOKEN cookie;
         // Angular HttpClient reads it and sends it back as X-XSRF-TOKEN header automatically.
-        CookieCsrfTokenRepository csrfRepo = CookieCsrfTokenRepository.withHttpOnlyFalse();
-        CsrfTokenRequestAttributeHandler csrfHandler = new CsrfTokenRequestAttributeHandler();
+        //CookieCsrfTokenRepository csrfRepo = CookieCsrfTokenRepository.withHttpOnlyFalse();
+        //CsrfTokenRequestAttributeHandler csrfHandler = new CsrfTokenRequestAttributeHandler();
 
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-                .csrf(csrf -> csrf
-                        .csrfTokenRepository(csrfRepo)
-                        .csrfTokenRequestHandler(csrfHandler)
-                        // Public auth endpoints do not require a CSRF token
-                        .ignoringRequestMatchers("/api/v1/login", "/api/v1/auth/login",
-                                "/api/v1/signup", "/api/v1/auth/signup")
-                )
+                .csrf(csrf -> csrf.disable())
+                // .csrf(csrf -> csrf
+                //         .csrfTokenRepository(csrfRepo)
+                //         .csrfTokenRequestHandler(csrfHandler)
+                //         // Public auth endpoints do not require a CSRF token
+                //         .ignoringRequestMatchers("/api/v1/login", "/api/v1/auth/login",
+                //                 "/api/v1/signup", "/api/v1/auth/signup")
+                // )
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(authenticationEntryPoint))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
@@ -91,7 +92,7 @@ public class SecurityConfig {
                 http.addFilterBefore(filter, UsernamePasswordAuthenticationFilter.class));
 
         // Ensure deferred CSRF token is rendered into the cookie on every response
-        http.addFilterAfter(new CsrfCookieFilter(), UsernamePasswordAuthenticationFilter.class);
+        //http.addFilterAfter(new CsrfCookieFilter(), UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

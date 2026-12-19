@@ -5,6 +5,7 @@ import com.ecom.api.dto.LoginRequest;
 import com.ecom.api.dto.SignupRequest;
 import com.ecom.api.dto.SignupResponse;
 import com.ecom.api.entity.User;
+import com.ecom.api.entity.UserRole;
 import com.ecom.api.exception.DuplicateResourceException;
 import com.ecom.api.exception.ResourceNotFoundException;
 import com.ecom.api.repository.UserRepository;
@@ -36,6 +37,7 @@ public class AuthServiceImpl implements AuthService {
                 .lastName(request.getLastName())
                 .username(request.getUsername())
                 .password(passwordEncoder.encode(request.getPassword()))
+                .role(UserRole.ROLE_USER) // Assign default role
                 .build();
 
         userRepository.save(user);
@@ -59,6 +61,7 @@ public class AuthServiceImpl implements AuthService {
         return AuthResponse.builder()
                 .firstName(user.getFirstName())
                 .lastName(user.getLastName())
+                .role(user.getRole())
                 .build();
     }
 
@@ -71,6 +74,7 @@ public class AuthServiceImpl implements AuthService {
         return AuthResponse.builder()
                 .firstName(user.getFirstName())
                 .lastName(user.getLastName())
+                .role(user.getRole())
                 .build();
     }
 }

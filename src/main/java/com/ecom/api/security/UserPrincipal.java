@@ -28,7 +28,8 @@ public class UserPrincipal implements UserDetails {
                 user.getLastName(),
                 user.getUsername(),
                 user.getPassword(),
-                List.of(new SimpleGrantedAuthority("ROLE_USER"))
+                //List.of(new SimpleGrantedAuthority("ROLE_USER"))
+                List.of(new SimpleGrantedAuthority(user.getRole().name()))
         );
     }
 

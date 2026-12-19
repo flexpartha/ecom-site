@@ -10,6 +10,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -39,9 +40,10 @@ public class SecurityConfig {
     private final JwtAuthenticationEntryPoint authenticationEntryPoint;
 
     @Bean
-    @ConditionalOnBean({JwtService.class, UserDetailsService.class})
+    @ConditionalOnBean({ JwtService.class, UserDetailsService.class })
     @ConditionalOnMissingBean(JwtAuthenticationFilter.class)
-    public JwtAuthenticationFilter jwtAuthenticationFilter(JwtService jwtService, UserDetailsService userDetailsService) {
+    public JwtAuthenticationFilter jwtAuthenticationFilter(JwtService jwtService,
+            UserDetailsService userDetailsService) {
         return new JwtAuthenticationFilter(jwtService, userDetailsService);
     }
 
@@ -49,8 +51,8 @@ public class SecurityConfig {
     @ConditionalOnBean(JwtAuthenticationFilter.class)
     public FilterRegistrationBean<JwtAuthenticationFilter> jwtAuthenticationFilterRegistration(
             JwtAuthenticationFilter jwtAuthenticationFilter) {
-        FilterRegistrationBean<JwtAuthenticationFilter> registration =
-                new FilterRegistrationBean<>(jwtAuthenticationFilter);
+        FilterRegistrationBean<JwtAuthenticationFilter> registration = new FilterRegistrationBean<>(
+                jwtAuthenticationFilter);
         registration.setEnabled(false);
         return registration;
     }
@@ -62,37 +64,47 @@ public class SecurityConfig {
             Optional<AuthenticationProvider> authProvider) throws Exception {
 
         // Use CookieCsrfTokenRepository so Spring writes XSRF-TOKEN cookie;
-        // Angular HttpClient reads it and sends it back as X-XSRF-TOKEN header automatically.
-        //CookieCsrfTokenRepository csrfRepo = CookieCsrfTokenRepository.withHttpOnlyFalse();
-        //CsrfTokenRequestAttributeHandler csrfHandler = new CsrfTokenRequestAttributeHandler();
+        // Angular HttpClient reads it and sends it back as X-XSRF-TOKEN header
+        // automatically.
+        // CookieCsrfTokenRepository csrfRepo =
+        // CookieCsrfTokenRepository.withHttpOnlyFalse();
+        // CsrfTokenRequestAttributeHandler csrfHandler = new
+        // CsrfTokenRequestAttributeHandler();
 
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(csrf -> csrf.disable())
                 // .csrf(csrf -> csrf
-                //         .csrfTokenRepository(csrfRepo)
-                //         .csrfTokenRequestHandler(csrfHandler)
-                //         // Public auth endpoints do not require a CSRF token
-                //         .ignoringRequestMatchers("/api/v1/login", "/api/v1/auth/login",
-                //                 "/api/v1/signup", "/api/v1/auth/signup")
+                // .csrfTokenRepository(csrfRepo)
+                // .csrfTokenRequestHandler(csrfHandler)
+                // // Public auth endpoints do not require a CSRF token
+                // .ignoringRequestMatchers("/api/v1/login", "/api/v1/auth/login",
+                // "/api/v1/signup", "/api/v1/auth/signup")
                 // )
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(authenticationEntryPoint))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/me").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/products").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/products/{id}").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/products/{id}").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/categories/{id}").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/categories/{id}").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/customers/{id}").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/orders/{id}/status").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/payments/order/{orderId}/status").hasRole("ADMIN")
                         .requestMatchers(
                                 "/api/v1/orders/**",
-                                "/api/v1/payments/**"
-                        ).authenticated()
-                        .anyRequest().permitAll()
-                );
+                                "/api/v1/payments/**")
+                        .authenticated()
+                        .anyRequest().permitAll());
 
         authProvider.ifPresent(http::authenticationProvider);
-        jwtAuthFilter.ifPresent(filter ->
-                http.addFilterBefore(filter, UsernamePasswordAuthenticationFilter.class));
+        jwtAuthFilter.ifPresent(filter -> http.addFilterBefore(filter, UsernamePasswordAuthenticationFilter.class));
 
         // Ensure deferred CSRF token is rendered into the cookie on every response
-        //http.addFilterAfter(new CsrfCookieFilter(), UsernamePasswordAuthenticationFilter.class);
+        // http.addFilterAfter(new CsrfCookieFilter(),
+        // UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
@@ -121,8 +133,7 @@ public class SecurityConfig {
         configuration.setAllowedOrigins(List.of(
                 "http://localhost:4200",
                 "http://localhost:4000",
-                "https://ecom-storefront-flame.vercel.app"
-        ));
+                "https://ecom-storefront-flame.vercel.app"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setExposedHeaders(List.of("Authorization"));

@@ -84,7 +84,7 @@ public class SecurityConfig {
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(authenticationEntryPoint))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/v1/me").authenticated()
+                        .requestMatchers("/api/v1/me", "/api/v1/me/**").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/products").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/products/{id}").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/products/{id}").hasRole("ADMIN")
@@ -92,7 +92,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/categories/{id}").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/customers/{id}").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/orders/{id}/status").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/v1/payments/order/{orderId}/status").hasRole("ADMIN")
+                        //.requestMatchers(HttpMethod.PUT, "/api/v1/payments/order/{orderId}/status").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/payments/order/{orderId}/status").authenticated()
                         .requestMatchers(
                                 "/api/v1/orders/**",
                                 "/api/v1/payments/**")

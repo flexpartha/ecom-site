@@ -47,6 +47,9 @@ public class User {
      @Column(name = "role", nullable = false, length = 50)
      private UserRole role;
 
+     @Column(name = "customer_id")
+     private Long customerId;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
